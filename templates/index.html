@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.SiteTitle}}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body data-theme="{{.Theme}}">
+
+  <!-- ====== Header ====== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="site-logo">{{.SiteTitle}}</a>
+      <nav>
+        <button class="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <ul class="nav-links">
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====== Hero ====== -->
+  {{if .HeroImage}}
+  <section class="hero hero--has-img" id="hero">
+    <div class="hero-banner">
+      <img src="/uploads/{{.HeroImage}}" alt="{{.SiteTitle}}" class="hero-banner-img">
+      {{if .HeroTextVisible}}
+      <div class="hero-overlay-text">
+        <h1>{{.SiteTitle}}</h1>
+        <p class="tagline">{{.Tagline}}</p>
+      </div>
+      {{end}}
+    </div>
+  </section>
+  {{else}}
+  <section class="hero" id="hero">
+    <div class="container">
+      <h1>{{.SiteTitle}}</h1>
+      <p class="tagline">{{.Tagline}}</p>
+    </div>
+  </section>
+  {{end}}
+
+  <!-- ====== Gallery ====== -->
+  <section class="gallery-section" id="gallery">
+    <div class="container">
+      <h2 class="section-title">Gallery</h2>
+      <div class="filter-bar">
+        <!-- JS populates filter buttons from API -->
+      </div>
+      <div class="gallery-grid" id="gallery-grid">
+        <!-- JS populates gallery cards from API -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== About ====== -->
+  <section class="about-section" id="about">
+    <div class="container about-inner">
+      <div class="about-text">
+        <h2>{{.AboutHeading}}</h2>
+        <p>{{.AboutText}}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Contact ====== -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <h2>{{.ContactHeading}}</h2>
+      <p>{{.ContactText}}</p>
+      <div class="contact-options">
+        <a class="contact-link" href="mailto:{{.ContactEmail}}">Send an Email</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Footer ====== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Powered by artportfolio</p>
+    </div>
+  </footer>
+
+  <!-- ====== Lightbox ====== -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" aria-label="Close">&times;</button>
+    <button class="lightbox-nav lightbox-prev" aria-label="Previous">&#8249;</button>
+    <div class="lightbox-content">
+      <div class="lightbox-spinner"></div>
+      <img class="lightbox-img" id="lightbox-img" alt="Full size artwork">
+    </div>
+    <button class="lightbox-nav lightbox-next" aria-label="Next">&#8250;</button>
+    <div class="lightbox-counter" id="lightbox-counter"></div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

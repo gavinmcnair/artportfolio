@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>artportfolio Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #faf8f5;
+      color: #3a3632;
+      line-height: 1.6;
+    }
+
+    .admin-header {
+      background: #2c2824;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-header h1 { font-size: 1.2rem; font-weight: 500; }
+    .admin-header a { color: #d4cfc8; font-size: 0.85rem; }
+    .admin-header a:hover { color: #fff; }
+
+    .admin-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Login */
+    .login-form {
+      max-width: 360px;
+      margin: 80px auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .login-form h2 { margin-bottom: 24px; font-size: 1.4rem; text-align: center; }
+    .login-form input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d4cfc8;
+      border-radius: 6px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 10px 24px;
+      background: #8b6f4e;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #6b5438; }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+    .btn-danger { background: #c0392b; }
+    .btn-danger:hover { background: #a93226; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #d4cfc8;
+      color: #5a5550;
+    }
+    .btn-outline:hover { border-color: #8b6f4e; color: #8b6f4e; }
+    .btn-full { width: 100%; }
+    .btn-warning { background: #e67e22; }
+    .btn-warning:hover { background: #d35400; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid #eee8e0;
+      margin-bottom: 32px;
+    }
+    .tab-btn {
+      padding: 12px 24px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #7a746e;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: #3a3632; }
+    .tab-btn.active {
+      color: #8b6f4e;
+      border-bottom-color: #8b6f4e;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #5a5550;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    input[type="text"], input[type="email"], textarea, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d4cfc8;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+
+    /* Cards and lists */
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+    }
+    .card h3 { margin-bottom: 16px; font-size: 1.1rem; }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid #eee8e0;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .list-item .name { font-weight: 500; }
+    .list-item .slug { color: #a09890; font-size: 0.85rem; margin-left: 8px; }
+    .list-item .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .list-item.cat-hidden { opacity: 0.6; }
+    .cat-hidden-badge {
+      display: inline-block;
+      background: #e67e22;
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 8px;
+    }
+
+    /* Image grid */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+    }
+    .img-card {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #eee8e0;
+    }
+    .img-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+    .img-card.img-hidden img {
+      opacity: 0.4;
+    }
+    .img-card .img-info {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+    .img-card .img-actions {
+      display: flex;
+      gap: 4px;
+      padding: 4px 10px 8px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .img-hidden-badge {
+      display: inline-block;
+      background: #e67e22;
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 4px;
+    }
+
+    /* Upload area */
+    .upload-area {
+      border: 2px dashed #d4cfc8;
+      border-radius: 8px;
+      padding: 32px;
+      text-align: center;
+      margin-bottom: 24px;
+      color: #a09890;
+    }
+    .upload-area input[type="file"] { margin: 12px auto 0; }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+    .inline-form > div { flex: 1; }
+    .inline-form input, .inline-form select { margin-bottom: 0; }
+
+    .msg {
+      padding: 10px 16px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    .msg-ok { background: #d4edda; color: #155724; }
+    .msg-err { background: #f8d7da; color: #721c24; }
+
+    #logout-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #d4cfc8;
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    #logout-btn:hover { background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+<body>
+
+  <!-- Setup (first-run) -->
+  <div id="setup-view" style="display:none">
+    <div class="login-form">
+      <h2>Set Admin Password</h2>
+      <p style="margin-bottom:16px; color:#5a5550; font-size:0.9rem; text-align:center">Welcome! Set a password to get started.</p>
+      <div id="setup-msg"></div>
+      <input type="password" id="setup-pw" placeholder="New Password" autocomplete="new-password">
+      <input type="password" id="setup-pw-confirm" placeholder="Confirm Password" autocomplete="new-password">
+      <button class="btn btn-full" id="setup-btn">Set Password</button>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div id="login-view" style="display:none">
+    <div class="login-form">
+      <h2>Admin Login</h2>
+      <div id="login-msg"></div>
+      <input type="password" id="login-pw" placeholder="Password" autocomplete="current-password">
+      <button class="btn btn-full" id="login-btn">Log In</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-view" style="display:none">
+    <div class="admin-header">
+      <h1>artportfolio Admin</h1>
+      <div>
+        <a href="/" style="margin-right:16px">View Site</a>
+        <button id="logout-btn">Log Out</button>
+      </div>
+    </div>
+
+    <div class="admin-wrap">
+      <div id="admin-msg"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="site">Site Content</button>
+        <button class="tab-btn" data-tab="categories">Categories</button>
+        <button class="tab-btn" data-tab="images">Images</button>
+      </div>
+
+      <!-- Site Content Tab -->
+      <div class="tab-panel active" id="tab-site">
+        <div class="card">
+          <h3>Site Content</h3>
+          <label>Site Title</label>
+          <input type="text" id="f-site_title">
+          <label>Tagline</label>
+          <input type="text" id="f-tagline">
+          <label>About Heading</label>
+          <input type="text" id="f-about_heading">
+          <label>About Text</label>
+          <textarea id="f-about_text"></textarea>
+          <label>Contact Heading</label>
+          <input type="text" id="f-contact_heading">
+          <label>Contact Text</label>
+          <textarea id="f-contact_text"></textarea>
+          <label>Contact Email</label>
+          <input type="email" id="f-contact_email">
+          <label>Hero Background Image</label>
+          <select id="f-hero_image">
+            <option value="">None</option>
+          </select>
+          <label style="display:flex; align-items:center; gap:8px; margin-bottom:16px">
+            <input type="checkbox" id="f-hero_text_visible" checked style="width:auto; margin:0">
+            Show title &amp; tagline over hero image
+          </label>
+          <label>Theme</label>
+          <select id="f-theme">
+            <optgroup label="Light">
+              <option value="warm-earth">Warm Earth (default)</option>
+              <option value="cool-slate">Cool Slate</option>
+              <option value="rose">Rose</option>
+              <option value="lavender">Lavender</option>
+              <option value="sage">Sage</option>
+              <option value="terracotta">Terracotta</option>
+              <option value="vintage">Vintage</option>
+              <option value="coral">Coral</option>
+              <option value="nordic">Nordic</option>
+              <option value="monochrome">Monochrome</option>
+            </optgroup>
+            <optgroup label="Dark">
+              <option value="midnight">Midnight</option>
+              <option value="forest">Forest</option>
+              <option value="ocean">Ocean</option>
+              <option value="cherry">Cherry</option>
+              <option value="ink">Ink</option>
+              <option value="ember">Ember</option>
+              <option value="plum">Plum</option>
+              <option value="copper">Copper</option>
+              <option value="arctic">Arctic</option>
+              <option value="noir">Noir</option>
+            </optgroup>
+          </select>
+          <div id="site-msg"></div>
+          <button class="btn" id="save-site">Save Changes</button>
+        </div>
+
+        <div class="card">
+          <h3>Change Password</h3>
+          <label>Current Password</label>
+          <input type="password" id="f-cur-pw" autocomplete="current-password">
+          <label>New Password</label>
+          <input type="password" id="f-new-pw" autocomplete="new-password">
+          <label>Confirm New Password</label>
+          <input type="password" id="f-confirm-pw" autocomplete="new-password">
+          <button class="btn" id="change-pw-btn">Change Password</button>
+        </div>
+      </div>
+
+      <!-- Categories Tab -->
+      <div class="tab-panel" id="tab-categories">
+        <div class="card">
+          <h3>Add Category</h3>
+          <div class="inline-form">
+            <div>
+              <label>Name</label>
+              <input type="text" id="cat-name" placeholder="e.g. Paintings">
+            </div>
+            <div>
+              <label>Slug</label>
+              <input type="text" id="cat-slug" placeholder="e.g. paintings">
+            </div>
+            <button class="btn" id="add-cat-btn">Add</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Categories</h3>
+          <div id="cat-list"></div>
+        </div>
+      </div>
+
+      <!-- Images Tab -->
+      <div class="tab-panel" id="tab-images">
+        <div class="card">
+          <h3>Upload Image</h3>
+          <div class="inline-form">
+            <div>
+              <label>Title</label>
+              <input type="text" id="img-title" placeholder="Image title">
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="img-cat"></select>
+            </div>
+          </div>
+          <div class="upload-area">
+            <p>Select an image to upload</p>
+            <input type="file" id="img-file" accept="image/*">
+          </div>
+          <button class="btn" id="upload-btn">Upload</button>
+        </div>
+
+        <div class="card">
+          <h3>Filter by Category</h3>
+          <select id="img-filter" style="margin-bottom:0"><option value="">All categories</option></select>
+        </div>
+
+        <div class="card">
+          <h3>Images</h3>
+          <div class="img-grid" id="img-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // --- CSRF Token ---
+  var csrfToken = '';
+
+  // --- Helpers ---
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return document.querySelectorAll(sel); }
+
+  var showMsgTimer = null;
+  function showMsg(target, text, ok) {
+    var el = document.getElementById(target);
+    el.innerHTML = '<div class="msg ' + (ok ? 'msg-ok' : 'msg-err') + '">' + esc(text) + '</div>';
+    if (showMsgTimer) clearTimeout(showMsgTimer);
+    showMsgTimer = setTimeout(function() { el.innerHTML = ''; showMsgTimer = null; }, 4000);
+  }
+
+  function api(method, url, body) {
+    var opts = { method: method, credentials: 'same-origin' };
+    var headers = {};
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+    if (body && !(body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    } else if (body) {
+      opts.body = body;
+    }
+    opts.headers = headers;
+    return fetch(url, opts).then(function(r) {
+      return r.json().then(function(data) {
+        if (!r.ok) throw new Error(data.error || 'Request failed');
+        return data;
+      });
+    });
+  }
+
+  // --- Auth ---
+  function checkSession() {
+    fetch('/api/admin/session', { credentials: 'same-origin' })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.needs_setup) {
+          showSetup();
+        } else if (d.authenticated) {
+          csrfToken = d.csrf_token || '';
+          showAdmin();
+        } else {
+          showLogin();
+        }
+      })
+      .catch(function() { showLogin(); });
+  }
+
+  function showSetup() {
+    $('#setup-view').style.display = '';
+    $('#login-view').style.display = 'none';
+    $('#admin-view').style.display = 'none';
+  }
+
+  function showLogin() {
+    $('#setup-view').style.display = 'none';
+    $('#login-view').style.display = '';
+    $('#admin-view').style.display = 'none';
+  }
+
+  function showAdmin() {
+    $('#setup-view').style.display = 'none';
+    $('#login-view').style.display = 'none';
+    $('#admin-view').style.display = '';
+    loadSiteContent();
+    loadCategories();
+    loadImages();
+  }
+
+  // --- Setup ---
+  $('#setup-btn').addEventListener('click', function() {
+    var pw = $('#setup-pw').value;
+    var confirmPw = $('#setup-pw-confirm').value;
+    if (!pw) return showMsg('setup-msg', 'Password is required.', false);
+    if (pw !== confirmPw) return showMsg('setup-msg', 'Passwords do not match.', false);
+    api('POST', '/admin/setup', { password: pw })
+      .then(function() {
+        showMsg('setup-msg', 'Password set! You can now log in.', true);
+        setTimeout(function() { showLogin(); }, 1500);
+      })
+      .catch(function(e) { showMsg('setup-msg', e.message, false); });
+  });
+
+  $('#setup-pw-confirm').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') $('#setup-btn').click();
+  });
+
+  // --- Login ---
+  $('#login-btn').addEventListener('click', function() {
+    var pw = $('#login-pw').value;
+    api('POST', '/admin/login', { password: pw })
+      .then(function(d) {
+        csrfToken = d.csrf_token || '';
+        showAdmin();
+      })
+      .catch(function(e) { showMsg('login-msg', e.message, false); });
+  });
+
+  $('#login-pw').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') $('#login-btn').click();
+  });
+
+  $('#logout-btn').addEventListener('click', function() {
+    api('POST', '/admin/logout')
+      .then(function() { csrfToken = ''; showLogin(); })
+      .catch(function() { csrfToken = ''; showLogin(); });
+  });
+
+  // --- Tabs ---
+  $$('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      $$('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      $$('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      $('#tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // --- Site Content ---
+  var siteFields = ['site_title', 'tagline', 'about_heading', 'about_text',
+                     'contact_heading', 'contact_text', 'contact_email',
+                     'hero_image', 'hero_text_visible', 'theme'];
+
+  function populateHeroImageDropdown() {
+    return api('GET', '/api/admin/images').then(function(imgs) {
+      var sel = $('#f-hero_image');
+      var opts = '<option value="">None</option>';
+      if (imgs && imgs.length) {
+        imgs.forEach(function(img) {
+          opts += '<option value="' + esc(img.filename) + '">' + esc(img.title) + '</option>';
+        });
+      }
+      sel.innerHTML = opts;
+    });
+  }
+
+  function loadSiteContent() {
+    populateHeroImageDropdown().then(function() {
+      return fetch('/api/site').then(function(r) { return r.json(); });
+    }).then(function(d) {
+      siteFields.forEach(function(key) {
+        // Map JSON keys (camelCase) back to form fields
+        var map = {
+          site_title: 'SiteTitle', tagline: 'Tagline',
+          about_heading: 'AboutHeading', about_text: 'AboutText',
+          contact_heading: 'ContactHeading', contact_text: 'ContactText',
+          contact_email: 'ContactEmail', hero_image: 'HeroImage',
+          hero_text_visible: 'HeroTextVisible', theme: 'Theme'
+        };
+        var el = $('#f-' + key);
+        if (!el) return;
+        if (el.type === 'checkbox') {
+          el.checked = d[map[key]] === true || d[map[key]] === 'true';
+        } else {
+          el.value = d[map[key]] || '';
+        }
+      });
+    });
+  }
+
+  $('#save-site').addEventListener('click', function() {
+    var data = {};
+    siteFields.forEach(function(key) {
+      var el = $('#f-' + key);
+      if (!el) return;
+      if (el.type === 'checkbox') {
+        data[key] = el.checked ? 'true' : 'false';
+      } else {
+        data[key] = el.value;
+      }
+    });
+    api('PUT', '/api/admin/site', data)
+      .then(function() { showMsg('site-msg', 'Site content saved.', true); })
+      .catch(function(e) { showMsg('site-msg', e.message, false); });
+  });
+
+  // --- Change Password ---
+  $('#change-pw-btn').addEventListener('click', function() {
+    var cur = $('#f-cur-pw').value;
+    var np = $('#f-new-pw').value;
+    var confirmPw = $('#f-confirm-pw').value;
+    if (!cur || !np) return showMsg('admin-msg', 'All password fields are required.', false);
+    if (np !== confirmPw) return showMsg('admin-msg', 'New passwords do not match.', false);
+    api('PUT', '/api/admin/password', { current_password: cur, new_password: np })
+      .then(function() {
+        $('#f-cur-pw').value = '';
+        $('#f-new-pw').value = '';
+        $('#f-confirm-pw').value = '';
+        showMsg('admin-msg', 'Password changed successfully.', true);
+      })
+      .catch(function(e) { showMsg('admin-msg', e.message, false); });
+  });
+
+  // --- Categories ---
+  var categoriesCache = [];
+
+  function loadCategories() {
+    api('GET', '/api/admin/categories').then(function(cats) {
+      categoriesCache = cats || [];
+      renderCategoryList();
+      populateCategoryDropdowns();
+    });
+  }
+
+  function renderCategoryList() {
+    var list = $('#cat-list');
+    if (!categoriesCache.length) {
+      list.innerHTML = '<p style="color:#a09890">No categories yet.</p>';
+      return;
+    }
+    list.innerHTML = categoriesCache.map(function(c) {
+      var hiddenClass = c.hidden ? ' cat-hidden' : '';
+      var hiddenBadge = c.hidden ? '<span class="cat-hidden-badge">Hidden</span>' : '';
+      var hideLabel = c.hidden ? 'Show' : 'Hide';
+      var hideBtnClass = c.hidden ? 'btn btn-sm btn-outline' : 'btn btn-sm btn-warning';
+      return '<div class="list-item' + hiddenClass + '" data-id="' + c.id + '">' +
+        '<div><span class="name">' + esc(c.name) + '</span><span class="slug">' + esc(c.slug) + '</span>' + hiddenBadge + '</div>' +
+        '<div class="actions">' +
+          '<button class="btn btn-sm btn-outline cat-edit" data-id="' + c.id + '" data-name="' + esc(c.name) + '" data-slug="' + esc(c.slug) + '">Edit</button>' +
+          '<button class="' + hideBtnClass + ' cat-hide" data-id="' + c.id + '" data-name="' + esc(c.name) + '" data-slug="' + esc(c.slug) + '" data-hidden="' + (c.hidden ? '1' : '0') + '">' + hideLabel + '</button>' +
+          '<button class="btn btn-sm btn-danger cat-del" data-id="' + c.id + '">Delete</button>' +
+        '</div></div>';
+    }).join('');
+
+    list.querySelectorAll('.cat-edit').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var newName = prompt('Category name:', btn.dataset.name);
+        if (!newName) return;
+        var newSlug = prompt('Category slug:', btn.dataset.slug);
+        if (!newSlug) return;
+        api('PUT', '/api/admin/categories/' + btn.dataset.id, { name: newName, slug: newSlug })
+          .then(function() { loadCategories(); showMsg('admin-msg', 'Category updated.', true); })
+          .catch(function(e) { showMsg('admin-msg', e.message, false); });
+      });
+    });
+
+    list.querySelectorAll('.cat-hide').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var isHidden = btn.dataset.hidden === '1';
+        api('PUT', '/api/admin/categories/' + btn.dataset.id, {
+          name: btn.dataset.name,
+          slug: btn.dataset.slug,
+          hidden: !isHidden
+        })
+          .then(function() {
+            loadCategories();
+            showMsg('admin-msg', isHidden ? 'Category is now visible.' : 'Category hidden from gallery.', true);
+          })
+          .catch(function(e) { showMsg('admin-msg', e.message, false); });
+      });
+    });
+
+    list.querySelectorAll('.cat-del').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (!confirm('Delete this category?')) return;
+        api('DELETE', '/api/admin/categories/' + btn.dataset.id)
+          .then(function() { loadCategories(); loadImages(); showMsg('admin-msg', 'Category deleted.', true); })
+          .catch(function(e) { showMsg('admin-msg', e.message, false); });
+      });
+    });
+  }
+
+  function populateCategoryDropdowns() {
+    var opts = categoriesCache.map(function(c) {
+      return '<option value="' + c.id + '">' + esc(c.name) + '</option>';
+    }).join('');
+    $('#img-cat').innerHTML = opts || '<option value="">No categories</option>';
+
+    var filterOpts = '<option value="">All categories</option>' + categoriesCache.map(function(c) {
+      return '<option value="' + c.slug + '">' + esc(c.name) + '</option>';
+    }).join('');
+    $('#img-filter').innerHTML = filterOpts;
+  }
+
+  $('#add-cat-btn').addEventListener('click', function() {
+    var name = $('#cat-name').value.trim();
+    var slug = $('#cat-slug').value.trim();
+    if (!name || !slug) return showMsg('admin-msg', 'Name and slug required.', false);
+    api('POST', '/api/admin/categories', { name: name, slug: slug })
+      .then(function() {
+        $('#cat-name').value = '';
+        $('#cat-slug').value = '';
+        loadCategories();
+        showMsg('admin-msg', 'Category created.', true);
+      })
+      .catch(function(e) { showMsg('admin-msg', e.message, false); });
+  });
+
+  // Auto-generate slug from name
+  $('#cat-name').addEventListener('input', function() {
+    $('#cat-slug').value = this.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  });
+
+  // --- Images ---
+  function loadImages(filterSlug) {
+    var url = '/api/admin/images';
+    if (filterSlug) url += '?category=' + encodeURIComponent(filterSlug);
+    api('GET', url).then(function(imgs) {
+      var grid = $('#img-grid');
+      if (!imgs || !imgs.length) {
+        grid.innerHTML = '<p style="color:#a09890">No images yet.</p>';
+        return;
+      }
+      grid.innerHTML = imgs.map(function(img) {
+        var hiddenClass = img.hidden ? ' img-hidden' : '';
+        var hiddenBadge = img.hidden ? '<span class="img-hidden-badge">Hidden</span>' : '';
+        var hideLabel = img.hidden ? 'Show' : 'Hide';
+        var hideBtnClass = img.hidden ? 'btn btn-sm btn-outline' : 'btn btn-sm btn-warning';
+        // Find category name for display
+        var catName = '';
+        categoriesCache.forEach(function(c) { if (c.id === img.category_id) catName = c.name; });
+        return '<div class="img-card' + hiddenClass + '">' +
+          '<img src="/uploads/thumbs/' + esc(img.filename) + '" alt="' + esc(img.title) + '">' +
+          '<div class="img-info">' + esc(img.title) + hiddenBadge +
+            '<div style="font-size:0.7rem;color:#a09890">' + esc(catName) + '</div>' +
+          '</div>' +
+          '<div class="img-actions">' +
+            '<button class="btn btn-sm btn-outline img-edit" data-id="' + img.id + '" data-title="' + esc(img.title) + '" data-catid="' + img.category_id + '">Edit</button>' +
+            '<button class="btn btn-sm btn-outline img-move" data-id="' + img.id + '" data-title="' + esc(img.title) + '" data-catid="' + img.category_id + '" data-hidden="' + (img.hidden ? '1' : '0') + '">Move</button>' +
+            '<button class="' + hideBtnClass + ' img-hide" data-id="' + img.id + '" data-hidden="' + (img.hidden ? '1' : '0') + '" data-title="' + esc(img.title) + '" data-catid="' + img.category_id + '">' + hideLabel + '</button>' +
+            '<button class="btn btn-sm btn-danger img-del" data-id="' + img.id + '">Del</button>' +
+          '</div></div>';
+      }).join('');
+
+      grid.querySelectorAll('.img-edit').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var newTitle = prompt('Image title:', btn.dataset.title);
+          if (!newTitle) return;
+          api('PUT', '/api/admin/images/' + btn.dataset.id, {
+            title: newTitle,
+            category_id: parseInt(btn.dataset.catid) || 0,
+            sort_order: 0
+          })
+            .then(function() { loadImages($('#img-filter').value); showMsg('admin-msg', 'Image updated.', true); })
+            .catch(function(e) { showMsg('admin-msg', e.message, false); });
+        });
+      });
+
+      grid.querySelectorAll('.img-move').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var currentCatId = parseInt(btn.dataset.catid);
+          var options = categoriesCache.map(function(c) {
+            return (c.id === currentCatId ? '* ' : '  ') + c.id + ': ' + c.name;
+          }).join('\n');
+          var choice = prompt('Move to category (enter ID):\n\n' + options, currentCatId);
+          if (!choice) return;
+          var newCatId = parseInt(choice);
+          if (isNaN(newCatId) || newCatId === currentCatId) return;
+          var isHidden = btn.dataset.hidden === '1';
+          api('PUT', '/api/admin/images/' + btn.dataset.id, {
+            title: btn.dataset.title,
+            category_id: newCatId,
+            sort_order: 0,
+            hidden: isHidden
+          })
+            .then(function() {
+              loadImages($('#img-filter').value);
+              showMsg('admin-msg', 'Image moved.', true);
+            })
+            .catch(function(e) { showMsg('admin-msg', e.message, false); });
+        });
+      });
+
+      grid.querySelectorAll('.img-hide').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var isHidden = btn.dataset.hidden === '1';
+          var catId = parseInt(btn.dataset.catid) || 0;
+          api('PUT', '/api/admin/images/' + btn.dataset.id, {
+            title: btn.dataset.title,
+            category_id: catId,
+            sort_order: 0,
+            hidden: !isHidden
+          })
+            .then(function() {
+              loadImages($('#img-filter').value);
+              showMsg('admin-msg', isHidden ? 'Image is now visible.' : 'Image hidden from gallery.', true);
+            })
+            .catch(function(e) { showMsg('admin-msg', e.message, false); });
+        });
+      });
+
+      grid.querySelectorAll('.img-del').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          if (!confirm('Delete this image?')) return;
+          api('DELETE', '/api/admin/images/' + btn.dataset.id)
+            .then(function() { loadImages($('#img-filter').value); showMsg('admin-msg', 'Image deleted.', true); })
+            .catch(function(e) { showMsg('admin-msg', e.message, false); });
+        });
+      });
+    });
+  }
+
+  $('#img-filter').addEventListener('change', function() {
+    loadImages(this.value);
+  });
+
+  $('#upload-btn').addEventListener('click', function() {
+    var title = $('#img-title').value.trim();
+    var catId = $('#img-cat').value;
+    var file = $('#img-file').files[0];
+    if (!title || !catId || !file) {
+      return showMsg('admin-msg', 'Title, category, and file required.', false);
+    }
+
+    var fd = new FormData();
+    fd.append('title', title);
+    fd.append('category_id', catId);
+    fd.append('file', file);
+
+    api('POST', '/api/admin/images', fd)
+      .then(function() {
+        $('#img-title').value = '';
+        $('#img-file').value = '';
+        loadImages($('#img-filter').value);
+        showMsg('admin-msg', 'Image uploaded.', true);
+      })
+      .catch(function(e) { showMsg('admin-msg', e.message, false); });
+  });
+
+  // --- Helpers ---
+  function esc(s) {
+    var d = document.createElement('div');
+    d.textContent = s || '';
+    return d.innerHTML;
+  }
+
+  // --- Init ---
+  checkSession();
+})();
+</script>
+</body>
+</html>
